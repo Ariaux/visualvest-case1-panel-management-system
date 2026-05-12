@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ study.title }} - VisualVest Panel</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            color: #222;
+        }
+
+        header {
+            background: #111827;
+            color: white;
+            padding: 24px 40px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 28px;
+        }
+
+        header p {
+            margin: 8px 0 0;
+            color: #cbd5e1;
+        }
+
+        main {
+            padding: 32px 40px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 32px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 22px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .card h2 {
+            margin: 0;
+            font-size: 14px;
+            color: #64748b;
+            text-transform: uppercase;
+        }
+
+        .card p {
+            margin: 12px 0 0;
+            font-size: 34px;
+            font-weight: bold;
+        }
+
+        .section {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            margin-bottom: 24px;
+        }
+
+        .section h2 {
+            margin-top: 0;
+            font-size: 22px;
+        }
+
+        .meta {
+            color: #475569;
+            line-height: 1.6;
+        }
+
+        a {
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 16px;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 12px;
+            border-bottom: 1px solid #e5e7eb;
+            vertical-align: top;
+        }
+
+        th {
+            background: #f8fafc;
+            color: #475569;
+        }
+
+        .status {
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: #e0f2fe;
+            color: #0369a1;
+            font-size: 13px;
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        select {
+            padding: 8px 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            background: white;
+            min-width: 220px;
+        }
+
+        button {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 6px;
+            background: #111827;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            margin-left: 6px;
+        }
+
+        button:hover {
+            background: #1f2937;
+        }
+
+        .empty {
+            color: #64748b;
+            padding: 12px 0;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 12px;
+        }
+
+        .form-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+    </style>
+</head>
+<body>
+<header>
+    <h1>{{ study.title }}</h1>
+    <p>Study detail page with assigned participants and participation status.</p>
+</header>
+
+<main>
+    <div class="section">
+        <h2>Study Information</h2>
+        <div class="meta">
+            <p><strong>Description:</strong> {{ study.description|default:"-" }}</p>
+            <p><strong>Target group:</strong> {{ study.target_group|default:"-" }}</p>
+            <p>
+                <strong>Study link:</strong>
+                {% if study.study_link %}
+                    <a href="{{ study.study_link }}" target="_blank">Open link</a>
+                {% else %}
+                    -
+                {% endif %}
+            </p>
+            <p><strong>Created at:</strong> {{ study.created_at }}</p>
+        </div>
+    </div>
+
+    <div class="cards">
+        <div class="card">
+            <h2>Invited</h2>
+            <p>{{ invited_count }}</p>
+        </div>
+
+        <div class="card">
+            <h2>Participated</h2>
+            <p>{{ participated_count }}</p>
+        </div>
+
+        <div class="card">
+            <h2>No Show</h2>
+            <p>{{ no_show_count }}</p>
+        </div>
+
+        <div class="card">
+            <h2>Excluded</h2>
+            <p>{{ excluded_count }}</p>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Add Participant to This Study</h2>
+
+        {% if available_participants %}
+            <form method="post" action="/studies/{{ study.id }}/add-participant/" class="form-row">
+                {% csrf_token %}
+                <select name="participant_id" required>
+                    <option value="">Select a participant...</option>
+                    {% for participant in available_participants %}
+                        <option value="{{ participant.id }}">
+                            {{ participant.first_name }} {{ participant.last_name }} — {{ participant.email }}
+                        </option>
+                    {% endfor %}
+                </select>
+                <button type="submit">Add as Invited</button>
+            </form>
+        {% else %}
+            <p class="empty">All participants are already assigned to this study.</p>
+        {% endif %}
+    </div>
+
+    <div class="section">
+        <h2>Assigned Participants</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Participant</th>
+                    <th>Email</th>
+                    <th>Status</th>
+                    <th>Update Status</th>
+                    <th>Quality Score</th>
+                    <th>Notes</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in participations %}
+                <tr>
+                    <td>{{ record.participant }}</td>
+                    <td>{{ record.participant.email }}</td>
+                    <td>
+                        <span class="status">{{ record.get_status_display }}</span>
+                    </td>
+                    <td>
+                        <form method="post" action="/participations/{{ record.id }}/update-status/">
+                            {% csrf_token %}
+                            <select name="status">
+                                {% for value, label in status_choices %}
+                                    <option value="{{ value }}" {% if record.status == value %}selected{% endif %}>
+                                        {{ label }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                            <button type="submit">Save</button>
+                        </form>
+                    </td>
+                    <td>{{ record.quality_score|default:"-" }}</td>
+                    <td>{{ record.notes|default:"-" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="empty">No participants assigned to this study yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <a class="back-link" href="/studies/">← Back to Studies</a>
+        <br>
+        <a class="back-link" href="/">← Back to Dashboard</a>
+    </div>
+</main>
+</body>
+</html>

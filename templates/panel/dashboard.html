@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>VisualVest Panel Dashboard</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            color: #222;
+        }
+
+        header {
+            background: #111827;
+            color: white;
+            padding: 24px 40px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 28px;
+        }
+
+        header p {
+            margin: 8px 0 0;
+            color: #cbd5e1;
+        }
+
+        main {
+            padding: 32px 40px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 32px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 22px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .card h2 {
+            margin: 0;
+            font-size: 14px;
+            color: #64748b;
+            text-transform: uppercase;
+        }
+
+        .card p {
+            margin: 12px 0 0;
+            font-size: 34px;
+            font-weight: bold;
+        }
+
+        .section {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .section h2 {
+            margin-top: 0;
+            font-size: 22px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 16px;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 12px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        th {
+            background: #f8fafc;
+            color: #475569;
+        }
+
+        .status {
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: #e0f2fe;
+            color: #0369a1;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .admin-link {
+            display: inline-block;
+            margin-top: 12px;
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .admin-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+<header>
+    <h1>VisualVest Panel Management System</h1>
+    <p>Dashboard for managing study participants, studies, and participation status.</p>
+</header>
+
+<main>
+    <div class="cards">
+        <div class="card">
+            <h2>Participants</h2>
+            <p>{{ total_participants }}</p>
+        </div>
+
+        <div class="card">
+            <h2>Studies</h2>
+            <p>{{ total_studies }}</p>
+        </div>
+
+        <div class="card">
+            <h2>Total Records</h2>
+            <p>{{ total_participations }}</p>
+        </div>
+
+        <div class="card">
+            <h2>Participated</h2>
+            <p>{{ participated_count }}</p>
+        </div>
+
+        <div class="card">
+            <h2>Invited</h2>
+            <p>{{ invited_count }}</p>
+        </div>
+
+        <div class="card">
+            <h2>No Show</h2>
+            <p>{{ no_show_count }}</p>
+        </div>
+
+        <div class="card">
+            <h2>Excluded</h2>
+            <p>{{ excluded_count }}</p>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Recent Participation Records</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Participant</th>
+                    <th>Study</th>
+                    <th>Status</th>
+                    <th>Quality Score</th>
+                    <th>Notes</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in recent_participations %}
+                <tr>
+                    <td>{{ record.participant }}</td>
+                    <td>{{ record.study }}</td>
+                    <td><span class="status">{{ record.get_status_display }}</span></td>
+                    <td>{{ record.quality_score|default:"-" }}</td>
+                    <td>{{ record.notes|default:"-" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5">No participation records yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <a class="admin-link" href="/participants/">View Participants →</a>
+        <br>
+        <a class="admin-link" href="/studies/">View Studies →</a>
+        <br>
+        <a class="admin-link" href="/admin/">Open Django Admin →</a>
+    </div>
+</main>
+</body>
+</html>
